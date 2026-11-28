@@ -1,6 +1,25 @@
-# pool-chart
+# Helm-Chart: pool
 
-Release `pool` im Namespace `pool`. Alle Befehle aus dem Projekt-Root ausführen.
+Dieses Helm-Chart deployt die Demo-Anwendung für die Passwort-Rotation mit Istio in einen kind-Cluster. Es rendert das Deployment der Spring-Boot-Anwendung, das Secret `pool-db` mit den DB-Zugangsdaten, einen Service `mysql` für die MySQL außerhalb des Clusters sowie Service, Istio-Gateway und VirtualService für den Zugriff von außen.
+
+Die Beispiele verwenden das Release `pool` im Namespace `pool`. Alle Befehle aus dem Projekt-Root ausführen.
+
+## Wichtige Werte (`values.yaml`)
+
+| Key | Beschreibung | Default |
+|---|---|---|
+| `name` | Name von Deployment und Service, Präfix des Secrets (`<name>-db`) | `pool` |
+| `replicaCount` | Anzahl Replicas | `1` |
+| `image.repository` / `image.tag` | Container-Image | `localhost:5001/pool` / `latest` |
+| `service.port` | Port der Anwendung und des Service | `8080` |
+| `hosts` | Hostnamen für Gateway und VirtualService | `pool.localhost`, `pool.gmk.lan` |
+| `database.host` | IP oder Hostname der MySQL, Pflichtwert ohne Default | `""` |
+| `database.port` / `database.name` | Port und Datenbankname der MySQL | `3306` / `pool` |
+| `database.username` / `database.password` | Startwerte für das Secret beim ersten Install | `pool` / `poolsecret` |
+| `hikari.*` | HikariCP-Einstellungen, gesetzt als `SPRING_DATASOURCE_HIKARI_<KEY>` | z. B. `maximumPoolSize: 10`, `maxLifetime: 300000` |
+| `resources` | Requests und Limits des Containers | Requests `200m`/`300Mi`, Limit `500Mi` |
+
+Das Deployment bindet das Secret zusätzlich als Volume unter `/etc/pool-db` ein. Ändert sich das Secret, aktualisiert kubelet die Dateien, und die Anwendung stellt den Hikari-Pool auf die neuen Zugangsdaten um.
 
 ## Installieren
 
